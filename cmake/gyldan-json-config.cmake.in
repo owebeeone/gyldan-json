@@ -1,0 +1,9 @@
+@PACKAGE_INIT@
+
+include(CMakeFindDependencyMacro)
+find_dependency(gyldan-base CONFIG)
+find_dependency(gyldan-bigint CONFIG)
+
+include("${CMAKE_CURRENT_LIST_DIR}/gyldan-json-targets.cmake")
+
+check_required_components(gyldan-json)
