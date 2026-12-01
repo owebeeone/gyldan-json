@@ -73,7 +73,8 @@ template <StorageTraits Traits> class Parser {
     enum class Step { value, first_in_container, after_value };
 
     Parser(std::string_view text, const ParseOptions &options)
-        : text_(text), max_depth_(base::NumberAccess::raw(options.max_depth)) {}
+        : text_(text), max_depth_(base::NumberAccess::raw(options.max_depth)),
+          allow_numbers_(options.allow_numbers) {}
 
     void run() {
         if (const std::optional<Utf8Failure> failure = find_invalid_utf8(text_)) {
@@ -142,6 +143,9 @@ template <StorageTraits Traits> class Parser {
             const BufferSpan span = read_string();
             push(Entry::string, span.offset, span.length);
         } else if (character == minus || is_digit(character)) {
+            if (!allow_numbers_) {
+                fail(SyntaxFault::number_not_allowed, at_);
+            }
             read_number();
         } else if (character == true_word.front()) {
             read_literal(true_word, Entry::true_literal);
@@ -563,6 +567,7 @@ template <StorageTraits Traits> class Parser {
     std::string_view text_;
     std::size_t at_ = 0;
     std::size_t max_depth_;
+    bool allow_numbers_;
     Storage<Traits> storage_;
     Vector<Traits, ParseFrame> stack_;
     Vector<Traits, KeyRecord> keys_;

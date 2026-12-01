@@ -28,6 +28,17 @@ using gyldan::json::testing::refusal_of;
 static_assert(std::is_base_of_v<Damaged, ParseError>);
 static_assert(std::is_base_of_v<std::runtime_error, ParseError>);
 
+TEST(ParseOptions, RawNumbersCanBeRefusedBeforeConversion) {
+    const ParseOptions options{.allow_numbers = false};
+    for (auto token : {"1", "-2", "3.4", "5e6"}) {
+        const auto error = refusal_of(token, options);
+        ASSERT_TRUE(error);
+        EXPECT_EQ(error->fault, SyntaxFault::number_not_allowed);
+    }
+    const auto document = Document::parse(R"({"data":"123","ok":true})", options);
+    EXPECT_EQ(document.root().as_object().find("data")->as_string(), "123");
+}
+
 struct Located {
     const char *name;
     std::string_view text;
@@ -105,7 +116,7 @@ TEST(Error, CaughtAsTheSharedError) {
 
 TEST(Error, EveryFaultIsDescribed) {
     for (int fault = static_cast<int>(SyntaxFault::unexpected_end);
-         fault <= static_cast<int>(SyntaxFault::utf8_truncated); ++fault) {
+         fault <= static_cast<int>(SyntaxFault::number_not_allowed); ++fault) {
         const SyntaxFault value = static_cast<SyntaxFault>(fault);
         EXPECT_NE(std::string_view(gyldan::json::describe(value)),
                   "the text is not strict JSON")

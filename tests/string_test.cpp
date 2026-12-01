@@ -1,5 +1,6 @@
 // Strings: every escape decoded, surrogate pairs combined, lone or
 // mismatched surrogates and unescaped control characters refused (JSON-3, JSON-5).
+#include <stdexcept>
 #include <string>
 #include <string_view>
 
@@ -59,6 +60,14 @@ TEST(String, EscapedNulIsKept) {
     const std::string value = decoded(R"("a\u0000b")");
     EXPECT_EQ(value, "a\0b"sv);
     EXPECT_EQ(value.size(), 3U);
+}
+
+TEST(String, QuotingPreservesUtf8AndEscapesControls) {
+    const auto text = "\"\\/\b\f\n\r\t\0\x1f\x7f\xc3\xa9\xf0\x9f\x98\x80"sv;
+    const auto quoted = gyldan::json::quote_string(text);
+    EXPECT_EQ(quoted, "\"\\\"\\\\/\\b\\f\\n\\r\\t\\u0000\\u001f\x7f\xc3\xa9\xf0\x9f\x98\x80\"");
+    EXPECT_EQ(decoded(quoted), text);
+    EXPECT_THROW(gyldan::json::quote_string("\xc0\xaf"), std::invalid_argument);
 }
 
 TEST(String, SurrogatePairsCombine) {

@@ -15,3 +15,4 @@
 #include "gyldan/json/kind.h"
 #include "gyldan/json/numbers.h"
 #include "gyldan/json/options.h"
+#include "gyldan/json/write.h"

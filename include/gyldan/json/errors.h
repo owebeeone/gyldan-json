@@ -47,6 +47,7 @@ enum class SyntaxFault {
     utf8_surrogate,     // an encoded U+D800 to U+DFFF
     utf8_above_maximum, // an encoded code point above U+10FFFF
     utf8_truncated,     // a sequence with fewer continuation bytes than its lead promises
+    number_not_allowed, // the caller disabled number tokens
 };
 
 constexpr const char *describe(SyntaxFault fault) noexcept {
@@ -89,6 +90,9 @@ constexpr const char *describe(SyntaxFault fault) noexcept {
     }
     case SyntaxFault::real_out_of_range: {
         return "a JSON number is beyond the range of a double";
+    }
+    case SyntaxFault::number_not_allowed: {
+        return "JSON numbers are disabled for this document";
     }
     case SyntaxFault::unescaped_control_character: {
         return "a control character in a JSON string is escaped";

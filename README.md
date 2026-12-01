@@ -52,6 +52,10 @@ for (const Member member : root) { /* "id", then "ratio" */ }
 | `as_real()` | A `Real`: `value()` (double) and `text()` (literal). |
 | `as_array()` | A forward range of `Value`, with `size()` (`ElementCount`) and `empty()`. |
 | `as_object()` | A forward range of `Member` (`key()`, `value()`), with `size()` (`MemberCount`), `empty()` and `find(key)`. |
+| `quote_string(text)` | A quoted JSON string with control characters escaped and UTF-8 preserved. Invalid UTF-8 throws `std::invalid_argument`. |
+
+Set `ParseOptions::allow_numbers` to `false` for a format that carries numbers
+as typed strings. The parser then refuses raw number tokens before conversion.
 
 Reading a value as another kind throws `KindMismatch` (a `std::logic_error`).
 Positions, counts and the depth limit are gyldan-base typed numbers; read
